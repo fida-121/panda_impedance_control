@@ -1,0 +1,64 @@
+# =============================================================================
+# GA Parameter Tuner Configuration
+# Mirrors the GAConfig struct in impedance_ga_tuner.cpp.
+# Edit here and re-run without recompiling (if the executable reads this file),
+# or use these values as a reference when modifying GAConfig directly.
+# =============================================================================
+
+ga:
+  population_size: 12         # Number of candidate parameter vectors per generation
+  max_generations: 15         # Maximum number of generations before stopping
+  crossover_rate: 0.85        # Probability of BLX-alpha crossover per parent pair
+  mutation_rate: 0.15         # Per-gene mutation probability
+  mutation_sigma_frac: 0.05   # Base mutation std dev as fraction of parameter range
+  blx_alpha: 0.3              # BLX-alpha extrapolation coefficient
+  tournament_k: 3             # Tournament selection size
+  elite_count: 2              # Number of best individuals carried forward unchanged
+  random_seed: 42             # Fixed seed for reproducibility
+
+# Impedance parameter search bounds
+# gene index: 0=kt, 1=kr, 2=dt, 3=dr
+parameter_bounds:
+  kt:
+    min: 100.0   # Translational stiffness lower bound (N/m)
+    max: 250.0   # Translational stiffness upper bound (N/m)
+  kr:
+    min: 5.0     # Rotational stiffness lower bound (Nm/rad)
+    max: 20.0    # Rotational stiffness upper bound (Nm/rad)
+  dt:
+    min: 1.5     # Translational damping ratio coefficient lower bound
+    max: 2.7     # Translational damping ratio coefficient upper bound
+  dr:
+    min: 1.5     # Rotational damping ratio coefficient lower bound
+    max: 2.7     # Rotational damping ratio coefficient upper bound
+
+# Runtime safety thresholds (applied inside the 1 kHz libfranka callback)
+safety:
+  min_damping_ratio: 0.65         # Minimum zeta = D/2; candidates below this are rejected
+  max_torque_norm: 50.0           # Nm — hard torque limit; triggers immediate abort
+  max_position_error_abort: 0.55  # m above initial displacement before abort
+  osc_zero_cross_limit: 20        # Max error direction reversals before abort
+  osc_noise_deadband_m: 0.002     # m — deadband filters encoder noise in oscillation check
+  safety_grace_ticks: 1500        # Ticks (ms) before position/oscillation checks activate
+  infeasible_penalty: 1.0e9       # Fitness assigned to infeasible or aborted candidates
+
+# Composite fitness function weights (Equation 12 in the report)
+# J = w_rms*erms + w_max*emax + w_settle*tset + w_osc*posc + w_overshoot*povs
+fitness:
+  w_rms: 1.0          # RMS Euclidean distance from equilibrium (mm)
+  w_max: 0.5          # Peak Euclidean distance from equilibrium (mm)
+  w_settle: 0.3       # Settling time in seconds (threshold: settle_threshold_m)
+  w_osc: 0.2          # Oscillation penalty (fraction of direction reversals)
+  w_overshoot: 0.3    # Overshoot penalty relative to initial excitation displacement
+  settle_threshold_m: 0.005   # 5 mm settle threshold
+  impedance_duration_sec: 5.0 # Duration of each impedance trial in seconds
+
+# Optimised parameter set identified by GA (Trial 3 in the report)
+# Use these as a starting point for further fine-tuning
+best_known_parameters:
+  kt: 231.0      # N/m
+  kr: 6.87       # Nm/rad
+  dt: 2.70
+  dr: 2.21
+  final_residual_error_mm: 3.10
+  rms_error_mm: 71.92
