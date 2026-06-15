@@ -303,7 +303,8 @@ fitness_weights:
 | `scripts/plot_ga_convergence.py` | Plots GA fitness across generations |
 | `scripts/compare_trials.py` | Bar chart comparison of all three trial configurations |
 
-**Demo:** *(link to video demo — add here once uploaded)*
+**Demo:** 
+[![Watch the demo](https://img.youtube.com/vi/E86E_cqKub4/maxresdefault.jpg)](https://youtu.be/E86E_cqKub4)
 
 ---
 
